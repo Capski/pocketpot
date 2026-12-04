@@ -13,6 +13,7 @@ export const configSchema = z
     ante: amount,
     actionMode: z.enum(["individual", "spoken"]).optional(),
     pauseBetweenStreets: z.boolean().optional(),
+    quickRaises: z.array(amount).max(4).optional(),
   })
   .strict();
 export const createSchema = z
@@ -35,6 +36,7 @@ export const commandSchema = z.discriminatedUnion("type", [
     actionMode: z.enum(["individual", "spoken"]),
     pauseBetweenStreets: z.boolean(),
   }),
+  z.object({ type: z.literal("quickRaises"), amounts: z.array(amount).max(4) }),
   z.object({
     type: z.literal("award"),
     potId: amount,

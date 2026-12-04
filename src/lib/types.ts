@@ -10,6 +10,8 @@ export type Config = {
   ante: number;
   actionMode?: "individual" | "spoken";
   pauseBetweenStreets?: boolean;
+  /** One-tap "raise to" totals. Undefined in older rooms: use quickRaisesFor(). */
+  quickRaises?: number[];
 };
 export type Player = {
   id: string;
@@ -113,6 +115,7 @@ export type Command =
   | { type: "start" | "undo" | "settle" | "finalize" | "cancelSettlement" }
   | { type: "continue" }
   | { type: "tableSettings"; actionMode: "individual" | "spoken"; pauseBetweenStreets: boolean }
+  | { type: "quickRaises"; amounts: number[] }
   | { type: "award"; potId: number; winners: string[]; odd: string[] }
   | { type: "blinds"; smallBlind: number; bigBlind: number; ante: number }
   | { type: "seats"; order: string[] }

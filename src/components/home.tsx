@@ -18,27 +18,30 @@ import {
 } from "lucide-react";
 import { api, cloudMode, supabase } from "@/lib/client";
 import type { Config, RoomView } from "@/lib/types";
-import { Brand, ExternalNote, Field, Modal, Money, Pwa } from "./ui";
+import { AmountInput, Brand, ExternalNote, Field, Modal, Money, Pwa, QuickRaiseEditor } from "./ui";
+import { cleanQuickRaises, currencyDefaults } from "@/lib/sizing";
 import { strings as s } from "@/lib/strings";
 
 const defaults: Config = {
-  currency: "HKD",
-  buyIn: 100,
-  minBuyIn: 10,
-  maxBuyIn: 200,
-  smallBlind: 1,
-  bigBlind: 2,
-  ante: 0,
-  actionMode: "individual",
+  ...currencyDefaults("HKD"),
+  actionMode: "spoken",
   pauseBetweenStreets: true,
 };
+// "Fri, 4 Dec 2026 room", in the device's own time zone.
+const datedRoomName = () =>
+  `${new Intl.DateTimeFormat("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(new Date())} room`;
 export function Home() {
   const router = useRouter();
   const [hydrated, setHydrated] = useState(false);
   const [modal, setModal] = useState<"create" | "join" | "account" | "help" | null>(null);
   const [config, setConfig] = useState(defaults);
   const [name, setName] = useState("");
-  const [roomName, setRoomName] = useState("Friday night poker");
+  const [roomName, setRoomName] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -56,6 +59,7 @@ export function Home() {
   >([]);
   useEffect(() => {
     setHydrated(true);
+    setRoomName(datedRoomName());
     setResume(localStorage.getItem("pocketpot-room"));
     const query = new URLSearchParams(location.search);
     if (query.get("code")) {
@@ -109,15 +113,12 @@ export function Home() {
               <span className="status-dot" /> FOR THE FRIENDS AROUND YOUR TABLE
             </div>
             <h1>
-              All the poker.
-              <br />
-              None of the
-              <br />
+              All the poker. <br />
+              None of the <br />
               <span>chip counting.</span>
             </h1>
             <p className="hero-description">
-              Your cards. Your people. One shared pot.
-              <br />
+              Your cards. Your people. One shared pot. <br />
               Keep bets, stacks, and the settle-up in sync—
               <br className="desktop-break" />
               so you can stay in the game.
@@ -158,7 +159,7 @@ export function Home() {
               </button>
             )}
           </div>
-          <div className="hero-preview" aria-label="An example of a PocketPot table">
+          <div className="hero-preview" role="img" aria-label="An example of a PocketPot table">
             <div className="preview-top">
               <span className="preview-live">
                 <span className="status-dot" /> THE FRIDAY TABLE
@@ -242,8 +243,7 @@ export function Home() {
           <div className="section-intro">
             <span className="eyebrow muted">LESS ADMIN. MORE POKER.</span>
             <h2>
-              Good nights start
-              <br />
+              Good nights start <br />
               with a simple setup.
             </h2>
             {!cloudMode && (
@@ -265,8 +265,7 @@ export function Home() {
             <small>01 / GATHER</small>
             <h3>Same table. One room.</h3>
             <p>
-              Share a code, approve your friends,
-              <br />
+              Share a code, approve your friends, <br />
               and give everyone a seat.
             </p>
           </div>
@@ -277,8 +276,7 @@ export function Home() {
             <small>02 / PLAY</small>
             <h3>Every chip accounted for.</h3>
             <p>
-              Legal actions, live stacks, side pots.
-              <br />
+              Legal actions, live stacks, side pots. <br />
               We’ll take care of the numbers.
             </p>
           </div>
@@ -289,8 +287,7 @@ export function Home() {
             <small>03 / SETTLE</small>
             <h3>End on an even note.</h3>
             <p>
-              Clear totals. Fewer transfers.
-              <br />
+              Clear totals. Fewer transfers. <br />
               More time for “one last hand.”
             </p>
           </div>
@@ -329,7 +326,10 @@ export function Home() {
                     await api<RoomView>("/api/rooms", "POST", {
                       name: roomName,
                       playerName: name,
-                      config,
+                      config: {
+                        ...config,
+                        quickRaises: cleanQuickRaises(config.quickRaises ?? []),
+                      },
                     }),
                   ),
                 );
@@ -359,7 +359,12 @@ export function Home() {
                   <select
                     value={config.currency}
                     onChange={(e) =>
-                      setConfig({ ...config, currency: e.target.value as Config["currency"] })
+                      // Each currency has its own usual stakes; keep only the table-style choices.
+                      setConfig({
+                        ...currencyDefaults(e.target.value as Config["currency"]),
+                        actionMode: config.actionMode,
+                        pauseBetweenStreets: config.pauseBetweenStreets,
+                      })
                     }
                   >
                     <option>HKD</option>
@@ -367,14 +372,10 @@ export function Home() {
                   </select>
                 </Field>
                 <Field label="Initial buy-in">
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    max={1000000000}
+                  <AmountInput
                     required
                     value={config.buyIn}
-                    onChange={(e) => setConfig({ ...config, buyIn: Number(e.target.value) })}
+                    onChange={(buyIn) => setConfig({ ...config, buyIn })}
                   />
                 </Field>
               </div>
@@ -393,18 +394,19 @@ export function Home() {
                     ] as const
                   ).map(([key, label]) => (
                     <Field key={key} label={label}>
-                      <input
-                        type="number"
-                        inputMode="numeric"
+                      <AmountInput
                         required
-                        min={key === "ante" ? 0 : 1}
-                        max={1000000000}
                         value={config[key]}
-                        onChange={(e) => setConfig({ ...config, [key]: Number(e.target.value) })}
+                        onChange={(n) => setConfig({ ...config, [key]: n })}
                       />
                     </Field>
                   ))}
                 </div>
+                <QuickRaiseEditor
+                  currency={config.currency}
+                  amounts={config.quickRaises ?? []}
+                  onChange={(quickRaises) => setConfig({ ...config, quickRaises })}
+                />
               </details>
               <div className="table-setup">
                 <Field label="How actions are recorded">

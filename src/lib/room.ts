@@ -12,6 +12,7 @@ import {
   validateConfig,
 } from "./poker";
 import { minimizePayments } from "./settlement";
+import { cleanQuickRaises } from "./sizing";
 import { createHash } from "node:crypto";
 import type { Command, Config, Room, RoomView } from "./types";
 
@@ -24,7 +25,9 @@ export function createRoom(
   config: Config,
   now = new Date().toISOString(),
 ): Room {
-  const game = emptyGame(config);
+  const game = emptyGame(
+    config.quickRaises ? { ...config, quickRaises: cleanQuickRaises(config.quickRaises) } : config,
+  );
   game.players.push(makePlayer(id + "-host", playerName, 1, config.buyIn));
   return {
     id,
@@ -278,6 +281,17 @@ export function applyCommand(
       r.undo = [];
       text = `Blinds changed to ${c.smallBlind}/${c.bigBlind}, ante ${c.ante}.`;
       break;
+    case "quickRaises": {
+      manage();
+      const amounts = cleanQuickRaises(c.amounts);
+      validateConfig({ ...r.game.config, quickRaises: amounts });
+      // Not a gameplay change: keep it through undo instead of clearing the undo history.
+      for (const g of [r.game, ...r.undo.map((u) => u.game)]) g.config.quickRaises = amounts;
+      text = amounts.length
+        ? `Quick raises set to ${amounts.map((n) => n.toLocaleString("en-US")).join(", ")}.`
+        : "Quick raises removed.";
+      break;
+    }
     case "seats": {
       manage();
       between();

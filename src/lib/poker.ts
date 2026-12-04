@@ -19,6 +19,11 @@ export function validateConfig(c: Config) {
     c.pauseBetweenStreets === undefined || typeof c.pauseBetweenStreets === "boolean",
     "Choose whether to pause for cards.",
   );
+  ensure(
+    c.quickRaises === undefined || (Array.isArray(c.quickRaises) && c.quickRaises.length <= 4),
+    "Choose up to four quick raises.",
+  );
+  for (const n of c.quickRaises ?? []) integer(n, "Quick raise", 1);
   integer(c.smallBlind, "Small blind", 1);
   integer(c.bigBlind, "Big blind", c.smallBlind + 1);
   integer(c.ante, "Ante");
