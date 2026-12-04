@@ -15,4 +15,10 @@ export const strings = {
   raise: "Raise to",
   waiting: "Waiting for host approval",
   external: "PocketPot tracks the chips. All payments happen outside the app.",
+  // One name per table-style option, used wherever the choice appears.
+  actionModes: {
+    spoken: "Host or co-host records spoken moves",
+    individual: "Each player enters their own move",
+  },
+  betweenHands: "Available between hands.",
 };

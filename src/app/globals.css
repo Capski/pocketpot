@@ -3684,3 +3684,164 @@ body {
     margin-top: 40px;
   }
 }
+
+/* Players tab groups */
+.manage-groups {
+  margin: 4px 0 22px;
+}
+.manage-groups button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 0.875rem;
+}
+.manage-groups .count-badge {
+  margin-left: 0;
+}
+/* A short reason next to a control that is unavailable right now. */
+.why-unavailable {
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: #9aa79d;
+}
+.request-row {
+  flex-wrap: wrap;
+}
+.request-row .why-unavailable {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: right;
+}
+details.collapsible > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+details.collapsible > summary::-webkit-details-marker {
+  display: none;
+}
+details.collapsible > summary svg {
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+details.collapsible[open] > summary {
+  margin-bottom: 8px;
+}
+details.collapsible[open] > summary svg {
+  transform: rotate(180deg);
+}
+
+/* Accent: lime is kept for primary actions and "your move" (the acting seat, the live action
+   bar). Selection, navigation, status and labels use neutral tones so the turn signal stands
+   out. */
+.room-app .status-dot {
+  background: #7f8f84;
+  box-shadow: none;
+}
+.room-app .live .status-dot,
+.room-app .acting .status-dot {
+  background: var(--lime);
+}
+.nav-item.active {
+  background: var(--raised-3);
+  border-color: transparent;
+  color: var(--text);
+}
+.mobile-tabs button.active {
+  color: var(--text);
+}
+.mobile-tabs button.active:after {
+  background: var(--text);
+}
+.segmented {
+  border-color: transparent;
+  background: var(--raised);
+}
+.segmented button {
+  color: #a3aea6;
+}
+.segmented button.selected {
+  background: var(--raised-3);
+  color: var(--text);
+}
+.raise-presets button.selected {
+  border-color: #d8e1d4;
+  background: #33403a;
+  color: #fff;
+}
+.raise-presets button.selected small {
+  color: #d8e1d4;
+}
+.seat-number {
+  border-color: transparent;
+  background: var(--raised-3);
+  color: #c8d0c9;
+}
+.player-stack small,
+.seat-body small {
+  color: #9aa79d;
+}
+.pill,
+.room-code,
+.connection {
+  color: #b7c1b9;
+}
+
+/* Increase Contrast (iOS/macOS "Increase contrast", Windows high contrast): brighter secondary
+   text, visible edges on every raised surface and control, and clearer disabled states. */
+@media (prefers-contrast: more) {
+  :root {
+    --muted: #b4c0b7;
+    --separator: #ffffff33;
+  }
+  .muted,
+  .fine-print,
+  .why-unavailable,
+  .pot-caption,
+  .table-status-last,
+  .seat-status,
+  .street-steps > span,
+  .player-stack small,
+  .seat-body small,
+  .action-sub {
+    color: #c3cdc5 !important;
+  }
+  .table-seat:not(.acting),
+  .table-status,
+  .table-callout,
+  .hand-status,
+  .manage-section,
+  .pot-card,
+  .raise-sheet,
+  .action-panel,
+  .seat-order > div,
+  .empty-state,
+  .segmented,
+  .field input,
+  .field select,
+  .record-for,
+  .raise-stepper input,
+  .quick-raise-row input,
+  .secondary,
+  .fold-button,
+  .raise-presets button,
+  .room-code,
+  .pill,
+  .modal {
+    border: 1px solid #8b998f !important;
+  }
+  .table-seat.acting,
+  .action-panel.dock.live {
+    border-color: var(--lime) !important;
+    border-width: 2px !important;
+  }
+  button:disabled {
+    opacity: 0.55;
+  }
+}

@@ -234,9 +234,9 @@ export function RoomScreen({ id }: { id: string }) {
         <span className="sidebar-label">YOUR POKER NIGHT</span>
         <nav>
           {[
-            { id: "table", label: "The table", icon: LayoutGrid },
-            { id: "manage", label: "Room & players", icon: Users },
-            { id: "audit", label: "Activity log", icon: History },
+            { id: "table", label: "Table", icon: LayoutGrid },
+            { id: "manage", label: "Players", icon: Users },
+            { id: "audit", label: "Activity", icon: History },
             ...(room.settlement ? [{ id: "settlement", label: "Settle up", icon: Wallet }] : []),
           ]
             .filter((t) => !display || t.id === "table")
@@ -517,8 +517,8 @@ export function RoomScreen({ id }: { id: string }) {
               <div className="content-panel">
                 <div className="section-heading">
                   <div className="stack tight">
-                    <span className="eyebrow muted">THE SHARED RECORD</span>
-                    <h2>Every move, accounted for.</h2>
+                    <h2>Activity</h2>
+                    <p className="muted">Every move, accounted for.</p>
                   </div>
                   <span className="pill">VERSION {room.version}</span>
                 </div>

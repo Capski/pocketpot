@@ -203,7 +203,7 @@ export function applyCommand(
       manage();
       snapshot();
       startHand(r.game);
-      text = `Hand #${r.game.hand} started. ${pname(r.game.dealer!)} has the button.`;
+      text = `Hand #${r.game.hand} started. Dealer: ${pname(r.game.dealer!)}.`;
       break;
     case "continue":
       manage();
@@ -217,7 +217,7 @@ export function applyCommand(
       r.game.config.actionMode = c.actionMode;
       r.game.config.pauseBetweenStreets = c.pauseBetweenStreets;
       r.undo = [];
-      text = `Table style set to ${c.actionMode === "spoken" ? "spoken actions" : "individual entry"}; card pauses ${c.pauseBetweenStreets ? "on" : "off"}.`;
+      text = `Table flow: ${c.actionMode === "spoken" ? "host or co-host records spoken moves" : "each player enters their own move"}; card pauses ${c.pauseBetweenStreets ? "on" : "off"}.`;
       break;
     case "play": {
       ensure(me, "You must be approved to play.");

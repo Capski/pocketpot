@@ -7,6 +7,8 @@ the web).
 
 ## P1: Legibility and touch (Accessibility, Typography, Layout)
 
+Status: done.
+
 | #   | Finding                                                                                                                                                                                                                                                             | HIG basis                                                                                 | Proposed fix                                                                                                                                                          |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | **Much of the text is below Apple's minimum.** There are 66 rules at 9–10 px and about 100 at 9–11 px. Examples are seat badges (SB, BB, TO ACT, SEAT 3), the "Bet $10" line on seats, eyebrows, Activity timestamps, "In sync" and fine print. Body text is 14 px. | The minimum is 11 pt and the default body size is 17 pt.                                  | Use one type scale: caption 12, footnote 13, body 16 (17 on phones), headline 17, then titles. Nothing goes below 12 px.                                              |
@@ -17,6 +19,8 @@ the web).
 | 6   | **Words run together on phones.** The phone layout hides line breaks, which produces "startwith", "friends,and", "side pots.We'll" and "transfers.More" on the home page.                                                                                           | Writing should be clear and correct.                                                      | Put a space before each line break.                                                                                                                                   |
 
 ## P2: Clarity and hierarchy (Layout, Writing, Color)
+
+Status: done. Players is grouped into Players, Game settings and Money; unavailable controls say why; titles are plain; the action-mode names come from one shared string; lime is kept for primary actions and the turn; and `prefers-contrast: more` brightens text and edges.
 
 | #   | Finding                                                                                                                                                                                                                       | HIG basis                                                                    | Proposed fix                                                                                                                                                          |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

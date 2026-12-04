@@ -337,7 +337,10 @@ test("separate devices join, approve, play a whole hand, assign pot, dispute, fi
   await expect(gp.getByText("Your seat is almost ready.")).toBeVisible();
   let pending = (await (await host.request.get(`/api/rooms/${r.id}`)).json()) as RoomView;
   expect(pending.requests).toHaveLength(1);
-  await hp.getByRole("button", { name: /Room & players/ }).click();
+  await hp.locator(".sidebar").getByRole("button", { name: "Players" }).click();
+  // The Players section shows the waiting count and opens on join requests.
+  await expect(hp.getByRole("tab", { name: /Players/ })).toHaveAttribute("aria-selected", "true");
+  await expect(hp.getByRole("tab", { name: /Players/ })).toContainText("1");
   await hp.getByRole("button", { name: "Approve", exact: true }).click();
   await expect(gp.getByText("Let’s get the cards out.")).toBeVisible();
   r = await (await host.request.get(`/api/rooms/${r.id}`)).json();
