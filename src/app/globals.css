@@ -1516,11 +1516,16 @@ small {
 }
 .raise-presets {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
 .raise-presets button {
-  min-height: 38px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 44px;
   padding: 6px 2px;
   border: 1px solid #3a4c32;
   border-radius: 7px;
@@ -1528,6 +1533,81 @@ small {
   color: #c6d4ba;
   font-size: 12px;
   white-space: nowrap;
+}
+.raise-presets button small {
+  font-size: 10px;
+  color: #8fa287;
+  font-variant-numeric: tabular-nums;
+}
+.raise-presets button.selected small {
+  color: #d3e8bd;
+}
+.quick-raises {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.quick-raises .button {
+  flex-direction: column;
+  gap: 0;
+  padding: 6px 8px;
+  min-height: 46px;
+  font-variant-numeric: tabular-nums;
+  border-color: #4f6a3e;
+}
+.quick-raises .button span {
+  font-size: 10px;
+  font-weight: 500;
+  color: #a9bb9c;
+}
+.quick-raises .button:disabled {
+  opacity: 0.4;
+}
+.quick-raise-editor {
+  border: 0;
+  padding: 0;
+  margin: 17px 0;
+  display: grid;
+  gap: 8px;
+  color: #b8c4b5;
+  font-size: 11px;
+}
+.quick-raise-editor legend {
+  font-weight: 500;
+  padding: 0;
+  margin-bottom: 4px;
+}
+.quick-raise-editor .fine-print {
+  margin: 0;
+}
+.quick-raise-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  gap: 6px;
+  align-items: center;
+}
+.quick-raise-row input {
+  border: 1px solid #394437;
+  background: #0f1611;
+  border-radius: 6px;
+  color: var(--text);
+  padding: 12px;
+  min-width: 0;
+  width: 100%;
+  font-size: 13px;
+}
+.quick-raise-row .icon-button {
+  min-height: 44px;
+}
+.quick-raise-editor > .button {
+  justify-self: start;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px dashed #3d4a3b;
+  background: none;
+  color: #b8c4b5;
 }
 .raise-presets button.selected {
   border-color: var(--lime);
@@ -2880,9 +2960,19 @@ small {
     gap: 5px;
   }
   .raise-presets button {
-    font-size: 12px;
-    min-height: 42px;
+    font-size: 13px;
+    min-height: 46px;
     padding: 4px 1px;
+  }
+  .quick-raises {
+    margin-top: 10px;
+  }
+  .quick-raises .button {
+    font-size: 15px;
+    min-height: 50px;
+  }
+  .quick-raise-row input {
+    font-size: 16px;
   }
   .raise-stepper input {
     font-size: 18px;

@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useRef } from "react";
-import { X, Spade, ArrowUpRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { X, Spade, ArrowUpRight, Plus } from "lucide-react";
 import Link from "next/link";
 export function Brand() {
   return (
@@ -96,6 +96,91 @@ export function Field({ label, children }: { label: string; children: React.Reac
       <span>{label}</span>
       {children}
     </label>
+  );
+}
+const group = (n: number) => n.toLocaleString("en-US");
+const parseAmount = (text: string) => Number(text.replace(/\D/g, "").slice(0, 10) || 0);
+/**
+ * A whole-number amount box. It can be emptied while typing (no stuck leading 0) and shows
+ * thousands separators, which keeps IDR amounts readable. An empty box reports 0 to the parent;
+ * `required` still blocks submitting it.
+ */
+export function AmountInput({
+  value,
+  onChange,
+  ...rest
+}: {
+  value: number;
+  onChange: (n: number) => void;
+} & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "type">) {
+  const [draft, setDraft] = useState(() => group(value));
+  // Follow changes made outside the box (presets, currency switches) without fighting the
+  // person typing: an empty draft and a 0 value already agree.
+  useEffect(() => {
+    setDraft((d) => (parseAmount(d) === value ? d : group(value)));
+  }, [value]);
+  return (
+    <input
+      {...rest}
+      type="text"
+      inputMode="numeric"
+      autoComplete="off"
+      value={draft}
+      onChange={(e) => {
+        const digits = e.target.value.replace(/\D/g, "").slice(0, 10);
+        setDraft(digits ? group(Number(digits)) : "");
+        onChange(parseAmount(digits));
+      }}
+    />
+  );
+}
+/** Edits a room's one-tap "raise to" amounts. Empty boxes are dropped when saved. */
+export function QuickRaiseEditor({
+  amounts,
+  onChange,
+  currency,
+  max = 4,
+}: {
+  amounts: number[];
+  onChange: (amounts: number[]) => void;
+  currency: string;
+  max?: number;
+}) {
+  return (
+    <fieldset className="quick-raise-editor">
+      <legend>Quick raises</legend>
+      <p className="fine-print">
+        One-tap “raise to” totals on everyone’s action bar, such as{" "}
+        {currency === "IDR" ? "5,000 and 10,000" : "25 and 50"}.
+      </p>
+      {amounts.map((n, i) => (
+        <div className="quick-raise-row" key={i}>
+          <AmountInput
+            aria-label={`Quick raise ${i + 1} (${currency})`}
+            placeholder="Amount"
+            value={n}
+            onChange={(v) => onChange(amounts.map((a, j) => (j === i ? v : a)))}
+          />
+          <button
+            type="button"
+            className="icon-button"
+            aria-label={`Remove quick raise ${i + 1}`}
+            onClick={() => onChange(amounts.filter((_, j) => j !== i))}
+          >
+            <X size={18} />
+          </button>
+        </div>
+      ))}
+      {amounts.length < max && (
+        <button
+          type="button"
+          className="button ghost small"
+          onClick={() => onChange([...amounts, 0])}
+        >
+          <Plus size={16} /> Add amount
+        </button>
+      )}
+    </fieldset>
   );
 }
 export function Pwa() {

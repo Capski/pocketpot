@@ -14,7 +14,8 @@ import {
 import { nextPositions, seated } from "@/lib/poker";
 import type { RoomView } from "@/lib/types";
 import type { Send } from "./room-screen";
-import { Empty, Field, Money } from "./ui";
+import { AmountInput, Empty, Field, Money, QuickRaiseEditor } from "./ui";
+import { cleanQuickRaises, quickRaisesFor } from "@/lib/sizing";
 
 export function Management({
   room,
@@ -46,6 +47,13 @@ export function Management({
       pauseBetweenStreets: room.game.config.pauseBetweenStreets ?? false,
     });
   }, [room.game.config.actionMode, room.game.config.pauseBetweenStreets]);
+  const savedQuick = quickRaisesFor(room.game.config);
+  const [quick, setQuick] = useState(savedQuick);
+  const savedQuickKey = savedQuick.join(",");
+  useEffect(
+    () => setQuick(savedQuickKey ? savedQuickKey.split(",").map(Number) : []),
+    [savedQuickKey],
+  );
   const [order, setOrder] = useState(seated(room.game).map((p) => p.id));
   const [from, setFrom] = useState(room.me ?? "");
   const [to, setTo] = useState("");
@@ -262,15 +270,7 @@ export function Management({
               }}
             >
               <Field label={`Rebuy amount (${room.game.config.currency})`}>
-                <input
-                  type="number"
-                  required
-                  inputMode="numeric"
-                  min={room.game.config.minBuyIn}
-                  max={room.game.config.maxBuyIn}
-                  value={amount}
-                  onChange={(e) => setAmount(Number(e.target.value))}
-                />
+                <AmountInput required value={amount} onChange={setAmount} />
               </Field>
               <button
                 className="button secondary full"
@@ -318,20 +318,40 @@ export function Management({
                   ] as const
                 ).map(([key, label]) => (
                   <Field label={label} key={key}>
-                    <input
+                    <AmountInput
                       required
-                      type="number"
-                      inputMode="numeric"
-                      min={key === "ante" ? 0 : 1}
-                      max={1000000000}
                       value={blinds[key]}
-                      onChange={(e) => setBlinds({ ...blinds, [key]: Number(e.target.value) })}
+                      onChange={(n) => setBlinds({ ...blinds, [key]: n })}
                     />
                   </Field>
                 ))}
               </div>
               <button className="button secondary full" disabled={busy || !between}>
                 Update blinds
+              </button>
+            </form>
+          </section>
+        )}
+        {manage && (
+          <section className="manage-section">
+            <h3>Quick raises</h3>
+            <p className="muted">
+              Your table’s go-to sizes, one tap away on everyone’s action bar. Changes apply right
+              away, even mid-hand.
+            </p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                send({ type: "quickRaises", amounts: cleanQuickRaises(quick) });
+              }}
+            >
+              <QuickRaiseEditor
+                currency={room.game.config.currency}
+                amounts={quick}
+                onChange={setQuick}
+              />
+              <button className="button secondary full" disabled={busy}>
+                Save quick raises
               </button>
             </form>
           </section>
@@ -420,15 +440,7 @@ export function Management({
                 </select>
               </Field>
               <Field label="Whole units">
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={1000000000}
-                  required
-                  value={adjust}
-                  onChange={(e) => setAdjust(Number(e.target.value))}
-                />
+                <AmountInput required value={adjust} onChange={setAdjust} />
               </Field>
               <Field label="Reason (shared with the table)">
                 <input

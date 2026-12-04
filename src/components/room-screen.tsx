@@ -47,7 +47,8 @@ import { api, ApiError, cloudMode, supabase } from "@/lib/client";
 import { legal, seated } from "@/lib/poker";
 import type { Audit, Command, Pot, RoomView } from "@/lib/types";
 import { strings as s } from "@/lib/strings";
-import { Brand, Empty, ExternalNote, Field, Modal, Money, Pwa } from "./ui";
+import { AmountInput, Brand, Empty, ExternalNote, Field, Modal, Money, Pwa } from "./ui";
+import { quickRaisesFor, raisePresets } from "@/lib/sizing";
 import { Management } from "./management";
 import { SettlementPanel } from "./settlement-panel";
 
@@ -698,15 +699,7 @@ function Pending({ room, send, busy }: { room: RoomView; send: Send; busy: boole
           </Field>
           {kind === "join" && (
             <Field label={`Requested buy-in (${room.game.config.currency})`}>
-              <input
-                type="number"
-                required
-                inputMode="numeric"
-                min={room.game.config.minBuyIn}
-                max={room.game.config.maxBuyIn}
-                value={amount}
-                onChange={(e) => setAmount(Number(e.target.value))}
-              />
+              <AmountInput required value={amount} onChange={setAmount} />
             </Field>
           )}
           {kind === "recover" && (
@@ -969,17 +962,8 @@ function RaiseSheet({
     hi = l.max;
   const step = Math.max(1, g.config.bigBlind);
   const clamp = (n: number) => Math.min(hi, Math.max(lo, Math.round(n)));
-  const base = g.currentBet || g.config.bigBlind;
-  const potAfterCall = potTotal(g) + l.call;
-  const presets: [string, number][] = [
-    ["Min", lo],
-    [g.currentBet ? "2x" : "2 BB", clamp(base * 2)],
-    [g.currentBet ? "3x" : "3 BB", clamp(base * 3)],
-    ["½ Pot", clamp(g.currentBet + potAfterCall / 2)],
-    ["Pot", clamp(g.currentBet + potAfterCall)],
-    ["All-in", hi],
-  ];
-  const active = presets.find(([, value]) => value === raise)?.[0];
+  const presets = raisePresets(g, l, potTotal(g));
+  const active = presets.find((p) => p.amount === raise)?.label;
   const valid = Number.isInteger(raise) && (raise === hi || (raise >= l.min && raise <= hi));
   const verb = g.currentBet ? "Raise to" : "Bet";
   return (
@@ -997,15 +981,18 @@ function RaiseSheet({
       {lo < hi && (
         <>
           <div className="raise-presets">
-            {presets.map(([label, value]) => (
+            {presets.map(({ label, amount }) => (
               <button
                 key={label}
                 className={label === active ? "selected" : ""}
                 aria-pressed={label === active}
                 disabled={busy}
-                onClick={() => setRaise(value)}
+                onClick={() => setRaise(amount)}
               >
                 {label}
+                <small>
+                  <Money amount={amount} currency={currency} />
+                </small>
               </button>
             ))}
           </div>
@@ -1035,17 +1022,12 @@ function RaiseSheet({
             <label className="sr-only" htmlFor="raise-total">
               Raise total
             </label>
-            <input
+            <AmountInput
               id="raise-total"
               aria-label="Raise total"
-              type="number"
-              inputMode="numeric"
-              min={lo}
-              max={hi}
-              step={1}
-              value={raise || ""}
+              value={raise}
               disabled={busy}
-              onChange={(e) => setRaise(Number(e.target.value))}
+              onChange={setRaise}
             />
             <button
               className="button secondary"
@@ -1122,12 +1104,12 @@ function Actions({ room, send, busy }: { room: RoomView; send: Send; busy: boole
     );
   if (g.stage === "showdown") return null;
   if (g.pendingStage) return null;
-  const move = (action: "fold" | "check" | "call" | "allin" | "raise") =>
+  const move = (action: "fold" | "check" | "call" | "allin" | "raise", amount = raise) =>
     send({
       type: "play",
       playerId: actor!,
       action,
-      ...(action === "raise" ? { amount: raise } : {}),
+      ...(action === "raise" ? { amount } : {}),
       ...(recording ? { override: true } : {}),
     });
   const currency = g.config.currency;
@@ -1135,6 +1117,7 @@ function Actions({ room, send, busy }: { room: RoomView; send: Send; busy: boole
   const turnName = g.players.find((p) => p.id === g.turn)?.name;
   const actorStack = g.players.find((p) => p.id === actor)?.stack ?? 0;
   const canRaise = !!l && l.canRaise && l.max > g.currentBet;
+  const quick = quickRaisesFor(g.config);
   return (
     <Dock className={canAct ? "live" : "waiting"}>
       <div className="action-heading">
@@ -1204,6 +1187,33 @@ function Actions({ room, send, busy }: { room: RoomView; send: Send; busy: boole
                 if (await move(raise === l.max ? "allin" : "raise")) setRaising(false);
               }}
             />
+          )}
+          {quick.length > 0 && canRaise && !raising && (
+            <div className="quick-raises" role="group" aria-label="Quick raises">
+              {quick.map((amount) => {
+                // Keep every amount in place (disabled when not legal) so a button never slides
+                // under a thumb that expected a different size.
+                const legalNow = amount === l.max || (amount >= l.min && amount < l.max);
+                return (
+                  <button
+                    key={amount}
+                    className="button secondary quick-raise"
+                    disabled={busy || !legalNow}
+                    title={
+                      legalNow
+                        ? undefined
+                        : amount > l.max
+                          ? "More than this stack"
+                          : "Below the minimum raise"
+                    }
+                    onClick={() => move(amount === l.max ? "allin" : "raise", amount)}
+                  >
+                    <span>{amount === l.max ? "All-in" : g.currentBet ? "Raise to" : "Bet"}</span>
+                    <Money amount={amount} currency={currency} />
+                  </button>
+                );
+              })}
+            </div>
           )}
           <div className="action-buttons" hidden={raising && canRaise}>
             <button className="button fold-button" disabled={busy} onClick={() => move("fold")}>

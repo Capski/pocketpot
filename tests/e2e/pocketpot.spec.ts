@@ -68,9 +68,30 @@ test("mobile creation, host controls, practice table and responsive layout", asy
   await page.getByLabel("Your display name").fill("Alex");
   await expect(page.getByLabel("Minimum buy-in")).toHaveValue("10");
   await expect(page.getByLabel("Pause between betting rounds to reveal cards")).toBeChecked();
-  await expect(page.getByLabel("How actions are recorded")).toHaveValue("individual");
+  await expect(page.getByLabel("How actions are recorded")).toHaveValue("spoken");
+  // Today's date, e.g. "Fri, 4 Dec 2026 room".
+  const roomName = await page.getByLabel("Room name").inputValue();
+  expect(roomName).toMatch(/^\w{3}, \d{1,2} \w{3} \d{4} room$/);
+  // Rupiah stakes, with thousands separators.
+  await page.getByLabel("Currency").selectOption("IDR");
+  for (const [label, value] of [
+    ["Initial buy-in", "100,000"],
+    ["Small blind", "1,000"],
+    ["Big blind", "2,000"],
+    ["Minimum buy-in", "50,000"],
+    ["Maximum buy-in", "200,000"],
+  ])
+    await expect(page.getByLabel(label)).toHaveValue(value);
+  await expect(page.getByLabel("Quick raise 1 (IDR)")).toHaveValue("5,000");
+  await expect(page.getByLabel("Quick raise 2 (IDR)")).toHaveValue("10,000");
+  // Clearing an amount leaves it empty, not a stuck 0, and typing starts fresh.
+  const buyIn = page.getByLabel("Initial buy-in");
+  await buyIn.fill("");
+  await expect(buyIn).toHaveValue("");
+  await buyIn.pressSequentially("150000");
+  await expect(buyIn).toHaveValue("150,000");
   await page.getByRole("button", { name: "Create private room" }).click();
-  await expect(page.getByRole("heading", { name: "Friday night poker" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: roomName })).toBeVisible();
   await expect(page.getByText("Waiting for another player.")).toBeVisible();
   await page.screenshot({ path: "test-results/mobile-room.png", fullPage: true });
   expect(
@@ -134,8 +155,16 @@ test("phone action dock stays on screen and raise presets submit", async ({ brow
   for (const name of ["Fold", "Call $5", "Raise"])
     await expect(page.getByRole("button", { name, exact: true })).toBeInViewport({ ratio: 1 });
   await page.getByRole("button", { name: "Raise", exact: true }).click();
-  await page.getByRole("button", { name: "Pot", exact: true }).click();
-  // Blinds 5/10: pot 15 plus the 5 to call, so a pot raise is to 10 + 20.
+  // Unopened preflop sizes; a pot raise (pot 15 plus the 5 to call, to 10 + 20) equals 3 BB,
+  // so it is shown once.
+  await expect(page.locator(".raise-presets button")).toHaveText([
+    "Min$20",
+    "2.5 BB$25",
+    "3 BB$30",
+    "4 BB$40",
+    "All-in$500",
+  ]);
+  await page.getByRole("button", { name: /^3 BB/ }).click();
   await expect(page.getByLabel("Raise total")).toHaveValue("30");
   await page.getByLabel("Increase raise").click();
   await expect(page.getByLabel("Raise total")).toHaveValue("40");
@@ -152,6 +181,76 @@ test("phone action dock stays on screen and raise presets submit", async ({ brow
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
   ).toBeTruthy();
   await page.screenshot({ path: "test-results/mobile-action-dock.png" });
+  await host.close();
+  await guest.close();
+});
+
+test("IDR quick raises submit in one tap", async ({ browser }) => {
+  const host = await device(browser),
+    guest = await device(browser);
+  await init(host.request);
+  const created = await host.request.post("/api/rooms", {
+    headers: { origin },
+    data: {
+      name: "Rupiah night",
+      playerName: "Alex",
+      config: {
+        currency: "IDR",
+        buyIn: 100000,
+        minBuyIn: 50000,
+        maxBuyIn: 200000,
+        smallBlind: 1000,
+        bigBlind: 2000,
+        ante: 0,
+        quickRaises: [5000, 10000],
+      },
+    },
+  });
+  expect(created.ok(), await created.text()).toBeTruthy();
+  let r = (await created.json()) as RoomView;
+  await init(guest.request);
+  const pending = await command(guest.request, r, {
+    type: "request",
+    kind: "join",
+    name: "Sam",
+    amount: 100000,
+  });
+  r = await command(host.request, pending, {
+    type: "approve",
+    requestId: pending.requests.at(-1)!.id,
+  });
+  r = await command(host.request, r, { type: "start" });
+  const page = await host.newPage();
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto(`/room/${r.id}`);
+  await page.getByLabel("Record spoken action").check();
+  const quick = page.getByRole("group", { name: "Quick raises" });
+  await expect(quick.getByRole("button")).toHaveText(["Raise toRp 5,000", "Raise toRp 10,000"]);
+  await expect(page.getByRole("button", { name: "Raise", exact: true })).toBeInViewport({
+    ratio: 1,
+  });
+  await page.screenshot({ path: "test-results/mobile-idr-quick.png" });
+  await quick.getByRole("button", { name: /5,000/ }).click();
+  await expect
+    .poll(
+      async () =>
+        ((await (await host.request.get(`/api/rooms/${r.id}`)).json()) as RoomView).game.currentBet,
+    )
+    .toBe(5000);
+  // Facing 5,000 the minimum re-raise is to 8,000: 5,000 is greyed out in place, 10,000 is live.
+  await expect(quick.getByRole("button", { name: /5,000/ })).toBeDisabled();
+  await expect(quick.getByRole("button", { name: /10,000/ })).toBeEnabled();
+  await page.getByRole("button", { name: "Raise", exact: true }).click();
+  await expect(page.locator(".raise-presets button")).toHaveText([
+    // Pot raise: call 3,000 into 7,000, then raise 10,000, to 15,000, the same as 3x. 2.5x is
+    // rounded to whole small blinds.
+    "MinRp 8,000",
+    "2.5xRp 13,000",
+    "3xRp 15,000",
+    "4xRp 20,000",
+    "All-inRp 100,000",
+  ]);
+  await page.screenshot({ path: "test-results/mobile-idr-raise.png" });
   await host.close();
   await guest.close();
 });
