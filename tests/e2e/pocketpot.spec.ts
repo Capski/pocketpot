@@ -142,7 +142,7 @@ test("phone action dock stays on screen and raise presets submit", async ({ brow
     const seats = [...document.querySelectorAll(".table-seat")].map((e) =>
       e.getBoundingClientRect(),
     );
-    return [".table-callout", ".hand-status"].flatMap((selector) => {
+    return [".table-status", ".hand-status"].flatMap((selector) => {
       const o = document.querySelector(selector)!.getBoundingClientRect();
       return seats
         .filter(
@@ -285,7 +285,9 @@ test("spoken table waits for cards and keeps every device informed", async ({ br
   await hostPage.goto(`/room/${r.id}`);
   await guestPage.goto(`/room/${r.id}`);
   r = await command(host.request, r, { type: "start" });
-  await expect(guestPage.getByText("Alex to act")).toBeVisible();
+  // The slim status line leaves the turn to the glowing seat and the action bar.
+  await expect(guestPage.getByText("Waiting for Alex to speak.")).toBeVisible();
+  await expect(guestPage.locator(".table-seat.acting")).toContainText("Alex");
   await expect(guestPage.getByRole("button", { name: "Fold", exact: true })).toHaveCount(0);
   r = await command(host.request, r, {
     type: "play",
@@ -294,6 +296,7 @@ test("spoken table waits for cards and keeps every device informed", async ({ br
     override: true,
   });
   await expect(guestPage.getByText("Alex called")).toBeVisible();
+  await expect(guestPage.locator(".table-status")).toContainText("Hand 1 · Preflop");
   r = await command(host.request, r, {
     type: "play",
     playerId: r.game.turn!,
@@ -310,7 +313,7 @@ test("spoken table waits for cards and keeps every device informed", async ({ br
   });
   expect(denied.ok()).toBe(false);
   r = await command(host.request, r, { type: "continue" });
-  await expect(guestPage.getByText("Sam to act")).toBeVisible();
+  await expect(guestPage.getByText("Waiting for Sam to speak.")).toBeVisible();
   await host.close();
   await guest.close();
 });

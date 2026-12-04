@@ -12,7 +12,12 @@ html {
   }
 }
 :root {
-  --bg: #0c1110;
+  --bg: #0b0f0d;
+  /* Raised surfaces, lightest last; see "Surfaces" near the end. */
+  --raised: #141b17;
+  --raised-2: #1c2520;
+  --raised-3: #222d26;
+  --separator: #ffffff0f;
   --surface: #121916;
   --surface2: #19221d;
   --line: #27312b;
@@ -3551,5 +3556,131 @@ body {
   .action-panel.dock {
     padding-left: max(16px, env(safe-area-inset-left));
     padding-right: max(16px, env(safe-area-inset-right));
+  }
+}
+
+/* Slim table status: hand, street and last move on one line. The turn is shown by the glowing
+   seat and the action bar; the full .table-callout remains for card reveals and showdown. */
+.table-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 10px 14px;
+  min-height: 44px;
+  border-radius: 10px;
+  background: var(--raised);
+}
+.table-status-hand {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #c9d8bd;
+}
+.table-status-last {
+  font-size: 0.8125rem;
+  color: #8fa287;
+}
+.table-status-last strong {
+  font-weight: 600;
+  color: #dce8d0;
+}
+.pot-caption:empty {
+  display: none;
+}
+
+/* Surfaces: depth comes from a dark base and lighter raised fills rather than outlines.
+   Borders stay only where they carry meaning: whose turn it is, the live action bar, a
+   selected option, focus, list separators and status messages. */
+.room-header,
+.mobile-tabs {
+  border-bottom-color: transparent !important;
+}
+.table-rail {
+  border-left-color: transparent;
+  background: #0f1512;
+}
+.rail-player,
+.player-management-row,
+.request-row,
+.audit-entry {
+  border-color: var(--separator);
+}
+.table-seat:not(.acting) {
+  border-color: transparent;
+  background: var(--raised-2);
+  box-shadow: 0 8px 20px #0008;
+}
+.seat-status {
+  border-top-color: transparent;
+  background: #ffffff08;
+}
+.acting .seat-status {
+  background: #2b4323;
+}
+.seat-markers b:not(.dealer-marker) {
+  border-color: transparent;
+}
+.table-callout {
+  border: 0;
+  border-left: 3px solid #9bc97a;
+  background: linear-gradient(120deg, #1b2f1d, #141f17);
+}
+.table-callout.revealing {
+  border-left-color: #e5b86a;
+}
+.callout-last {
+  border-top-color: var(--separator);
+}
+.hand-status,
+.manage-section,
+.pot-card,
+.raise-sheet,
+.seat-order > div,
+.empty-state {
+  border-color: transparent;
+  background: var(--raised);
+}
+.action-panel {
+  border-color: transparent;
+  background: #161f19;
+}
+.action-panel.dock {
+  background: #161f19;
+}
+.action-panel.dock.live {
+  border-top-color: #7aab53;
+}
+.field input,
+.field select,
+.record-for,
+.raise-stepper input,
+.quick-raise-row input {
+  border-color: transparent;
+  background: var(--raised-2);
+}
+.secondary,
+.raise-presets button:not(.selected),
+.room-code,
+.pill {
+  border-color: transparent;
+  background: var(--raised-3);
+}
+.secondary:hover:not(:disabled),
+.raise-presets button:not(.selected):hover:not(:disabled) {
+  border-color: transparent;
+  background: #2a372f;
+}
+.fold-button {
+  border-color: transparent;
+  background: #1a201c;
+}
+.felt-edge {
+  border-color: transparent;
+}
+@media (min-width: 701px) {
+  /* Room for the top seat's avatar under the slim status line. */
+  .table-status + .poker-table {
+    margin-top: 40px;
   }
 }

@@ -16,7 +16,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   // Draw edge to edge; globals.css pads for the notch, status bar and home indicator.
   viewportFit: "cover",
-  themeColor: "#0c1110",
+  themeColor: "#0b0f0d",
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

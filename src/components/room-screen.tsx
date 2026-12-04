@@ -731,31 +731,74 @@ function Pending({ room, send, busy }: { room: RoomView; send: Send; busy: boole
   );
 }
 
+function lastMoveText(g: RoomView["game"]) {
+  const last = g.lastAction;
+  const name = g.players.find((p) => p.id === last?.playerId)?.name;
+  if (!last || !name) return null;
+  const verb =
+    last.action === "allin"
+      ? "went all-in"
+      : last.action === "raise"
+        ? "raised"
+        : last.action === "call"
+          ? "called"
+          : last.action === "check"
+            ? "checked"
+            : "folded";
+  return (
+    <>
+      {name} {verb}
+      {last.amount !== undefined && (
+        <>
+          {" "}
+          · <Money amount={last.amount} currency={g.config.currency} />
+        </>
+      )}
+    </>
+  );
+}
+
 function TableCallout({ room, send, busy }: { room: RoomView; send: Send; busy: boolean }) {
   const g = room.game;
   const manage = room.role === "host" || room.role === "cohost";
   const actor = g.players.find((p) => p.id === g.turn)?.name;
-  const last = g.lastAction;
-  const lastName = g.players.find((p) => p.id === last?.playerId)?.name;
+  const last = lastMoveText(g);
   const stageName =
     g.pendingStage ?? (g.stage === "between" ? (g.hand ? "complete" : "ready") : g.stage);
+  const headline = g.pendingStage
+    ? `${g.pendingStage.toUpperCase()} cards next`
+    : actor
+      ? `${actor} to act`
+      : g.stage === "showdown"
+        ? "Showdown · show your cards"
+        : g.stage === "between"
+          ? "Ready for the next hand"
+          : "Waiting for the table";
+  // During ordinary play the glowing seat and the action bar already say whose turn it is, so a
+  // slim line carries the hand, street and last move. The full banner stays for moments the
+  // table has to act on (cards to reveal, showdown) and on a shared display seen across the room.
+  if (!g.pendingStage && g.stage !== "showdown" && room.role !== "display")
+    return (
+      <section className="table-status" aria-live="polite">
+        <span className="table-status-hand">
+          {g.hand ? `Hand ${g.hand}` : "No hands yet"}
+          {g.stage !== "between" && <> · {g.stage[0].toUpperCase() + g.stage.slice(1)}</>}
+        </span>
+        <span className="sr-only">{headline}.</span>
+        {last && (
+          <span className="table-status-last">
+            Last: <strong>{last}</strong>
+          </span>
+        )}
+      </section>
+    );
   return (
     <section className={`table-callout ${g.pendingStage ? "revealing" : ""}`} aria-live="polite">
       <div className="callout-main">
         <span className="callout-stage">
           HAND {g.hand || "—"} · {stageName.toUpperCase()}
         </span>
-        <strong>
-          {g.pendingStage
-            ? `${g.pendingStage.toUpperCase()} cards next`
-            : actor
-              ? `${actor} to act`
-              : g.stage === "showdown"
-                ? "Showdown · show your cards"
-                : g.stage === "between"
-                  ? "Ready for the next hand"
-                  : "Waiting for the table"}
-        </strong>
+        <strong>{headline}</strong>
         <span className="callout-hint">
           {g.pendingStage
             ? "Reveal the cards at the table, then continue."
@@ -777,27 +820,10 @@ function TableCallout({ room, send, busy }: { room: RoomView; send: Send; busy: 
           Cards are out · continue <ArrowRight size={17} />
         </button>
       )}
-      {last && lastName && (
+      {last && (
         <div className="callout-last">
           <span>LAST MOVE</span>
-          <strong>
-            {lastName}{" "}
-            {last.action === "allin"
-              ? "went all-in"
-              : last.action === "raise"
-                ? "raised"
-                : last.action === "call"
-                  ? "called"
-                  : last.action === "check"
-                    ? "checked"
-                    : "folded"}
-            {last.amount !== undefined && (
-              <>
-                {" "}
-                · <Money amount={last.amount} currency={g.config.currency} />
-              </>
-            )}
-          </strong>
+          <strong>{last}</strong>
         </div>
       )}
     </section>
@@ -827,9 +853,11 @@ function Table({ room }: { room: RoomView }) {
               : "Your poker night starts here"
             : g.stage === "showdown"
               ? `${g.pots.length} pot${g.pots.length > 1 ? "s" : ""} · choose winners`
-              : `Hand #${String(g.hand).padStart(2, "0")} · ${g.stage}`}
+              : room.role === "display"
+                ? `Hand #${String(g.hand).padStart(2, "0")} · ${g.stage}`
+                : null}
         </span>
-        {g.turn && (
+        {g.turn && room.role === "display" && (
           <span className="turn-badge">
             <span className="status-dot" />
             {g.players.find((p) => p.id === g.turn)?.name}’s turn
