@@ -113,15 +113,12 @@ export function Home() {
               <span className="status-dot" /> FOR THE FRIENDS AROUND YOUR TABLE
             </div>
             <h1>
-              All the poker.
-              <br />
-              None of the
-              <br />
+              All the poker. <br />
+              None of the <br />
               <span>chip counting.</span>
             </h1>
             <p className="hero-description">
-              Your cards. Your people. One shared pot.
-              <br />
+              Your cards. Your people. One shared pot. <br />
               Keep bets, stacks, and the settle-up in sync—
               <br className="desktop-break" />
               so you can stay in the game.
@@ -162,7 +159,7 @@ export function Home() {
               </button>
             )}
           </div>
-          <div className="hero-preview" aria-label="An example of a PocketPot table">
+          <div className="hero-preview" role="img" aria-label="An example of a PocketPot table">
             <div className="preview-top">
               <span className="preview-live">
                 <span className="status-dot" /> THE FRIDAY TABLE
@@ -246,8 +243,7 @@ export function Home() {
           <div className="section-intro">
             <span className="eyebrow muted">LESS ADMIN. MORE POKER.</span>
             <h2>
-              Good nights start
-              <br />
+              Good nights start <br />
               with a simple setup.
             </h2>
             {!cloudMode && (
@@ -269,8 +265,7 @@ export function Home() {
             <small>01 / GATHER</small>
             <h3>Same table. One room.</h3>
             <p>
-              Share a code, approve your friends,
-              <br />
+              Share a code, approve your friends, <br />
               and give everyone a seat.
             </p>
           </div>
@@ -281,8 +276,7 @@ export function Home() {
             <small>02 / PLAY</small>
             <h3>Every chip accounted for.</h3>
             <p>
-              Legal actions, live stacks, side pots.
-              <br />
+              Legal actions, live stacks, side pots. <br />
               We’ll take care of the numbers.
             </p>
           </div>
@@ -293,8 +287,7 @@ export function Home() {
             <small>03 / SETTLE</small>
             <h3>End on an even note.</h3>
             <p>
-              Clear totals. Fewer transfers.
-              <br />
+              Clear totals. Fewer transfers. <br />
               More time for “one last hand.”
             </p>
           </div>

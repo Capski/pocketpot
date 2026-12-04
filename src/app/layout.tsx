@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/manrope";
 import "./globals.css";
+import { TextSizeWatcher } from "@/components/ui";
 export const metadata: Metadata = {
   title: "PocketPot — Bring everyone to the table",
   description:
@@ -10,11 +11,20 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "PocketPot" },
   icons: { icon: "/icon.svg", apple: "/icons/icon-192.png" },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0c1110" };
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // Draw edge to edge; globals.css pads for the notch, status bar and home indicator.
+  viewportFit: "cover",
+  themeColor: "#0c1110",
+};
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <TextSizeWatcher />
+        {children}
+      </body>
     </html>
   );
 }

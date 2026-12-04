@@ -183,6 +183,34 @@ export function QuickRaiseEditor({
     </fieldset>
   );
 }
+/**
+ * Marks <html data-text-size="large"> when the reader's text size is well above the default
+ * (about 140% and up, iOS "xxxLarge" or bigger), so layouts that cannot grow in place, like the
+ * oval table, can switch to a stacked arrangement. Follows changes while the app is open.
+ */
+export function TextSizeWatcher() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const probe = document.createElement("span");
+    probe.setAttribute("aria-hidden", "true");
+    probe.style.cssText =
+      "position:absolute;visibility:hidden;width:1rem;height:0;pointer-events:none";
+    document.body.appendChild(probe);
+    const update = () => {
+      if (probe.getBoundingClientRect().width >= 22) root.dataset.textSize = "large";
+      else delete root.dataset.textSize;
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(probe);
+    update();
+    return () => {
+      observer.disconnect();
+      probe.remove();
+      delete root.dataset.textSize;
+    };
+  }, []);
+  return null;
+}
 export function Pwa() {
   useEffect(() => {
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production")

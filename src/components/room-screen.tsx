@@ -259,8 +259,7 @@ export function RoomScreen({ id }: { id: string }) {
             <ShieldCheck size={21} />
             <strong>Your table, your people.</strong>
             <p>
-              Invite-only. No public rooms.
-              <br />
+              Invite-only. No public rooms. <br />
               Just a good night together.
             </p>
           </div>
@@ -498,8 +497,7 @@ export function RoomScreen({ id }: { id: string }) {
                     <div className="table-tip">
                       <Spade size={18} />
                       <p>
-                        Deal the cards.
-                        <br />
+                        Deal the cards. <br />
                         <strong>We’ll count the chips.</strong>
                       </p>
                     </div>

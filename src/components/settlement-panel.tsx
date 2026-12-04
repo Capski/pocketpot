@@ -49,8 +49,7 @@ export function SettlementPanel({
         </span>
         <span className="eyebrow">{settlement.finalized ? "THAT’S A WRAP" : "ONE LAST THING"}</span>
         <h2>
-          A good night.
-          <br />
+          A good night. <br />
           <span>A clear settle-up.</span>
         </h2>
         <p className="muted">
