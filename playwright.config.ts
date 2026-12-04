@@ -12,7 +12,8 @@ export default defineConfig({
   use: {
     baseURL,
     browserName: "chromium",
-    channel: "msedge",
+    // Use installed Edge on Windows; elsewhere use Playwright's bundled Chromium.
+    channel: process.platform === "win32" ? "msedge" : undefined,
     // Hosted traces can contain Supabase access tokens in request headers.
     trace: process.env.NEXT_PUBLIC_SUPABASE_URL ? "off" : "retain-on-failure",
     screenshot: "only-on-failure",
