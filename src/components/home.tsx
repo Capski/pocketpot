@@ -419,8 +419,8 @@ export function Home() {
                       })
                     }
                   >
-                    <option value="individual">Each player enters their announced action</option>
-                    <option value="spoken">Host or co-host records spoken actions</option>
+                    <option value="spoken">{s.actionModes.spoken}</option>
+                    <option value="individual">{s.actionModes.individual}</option>
                   </select>
                 </Field>
                 <label className="toggle-row">

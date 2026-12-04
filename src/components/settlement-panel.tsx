@@ -63,7 +63,7 @@ export function SettlementPanel({
       </div>
       <section className="manage-section">
         <div className="section-heading">
-          <h3>The final count</h3>
+          <h3>Final count</h3>
           <button className="text-button" onClick={download}>
             <Download size={15} /> Export
           </button>
@@ -108,10 +108,10 @@ export function SettlementPanel({
         </p>
       </section>
       <section className="manage-section">
-        <h3>Fewer transfers. Same result.</h3>
+        <h3>Payments</h3>
         <p className="muted">
-          The minimum number of payments to settle everyone. Send these externally using your usual
-          payment method.
+          Fewer transfers, same result: the minimum number of payments to settle everyone. Send
+          these externally using your usual payment method.
         </p>
         {settlement.payments.length ? (
           settlement.payments.map((p, i) => (
@@ -131,7 +131,7 @@ export function SettlementPanel({
       </section>
       {!settlement.finalized && me && (
         <section className="manage-section">
-          <h3>Your totals, confirmed by you.</h3>
+          <h3>Confirm your totals</h3>
           <p className="muted">
             Your buy-ins: <Money amount={me.buyIn} currency={room.game.config.currency} /> · Your
             cash-out and final stack:{" "}
@@ -202,7 +202,7 @@ export function SettlementPanel({
         ))}
       {host && !settlement.finalized && (
         <section className="manage-section">
-          <h3>Close out the night.</h3>
+          <h3>Finalize the session</h3>
           <p className="muted">
             Resolve any flagged disagreements first. You can finalize while other confirmations are
             pending. Finalized sessions are read-only.
