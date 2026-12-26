@@ -15,12 +15,6 @@
   <a href="docs/media/pocketpot-intro.mp4">Watch the 40-second intro with sound</a>
 </p>
 
-<p align="center">
-  <img src="docs/screenshots/table.png" alt="Table view with stacks, pot, and the current player's turn" width="260" />
-  <img src="docs/screenshots/actions.png" alt="Betting controls for the player whose turn it is" width="260" />
-  <img src="docs/screenshots/settlement.png" alt="Settlement screen with the minimum list of payments" width="260" />
-</p>
-
 ## Why
 
 Home games with real chips run into the same problems every time: nobody remembers who bet what, side pots get miscounted, and settling up at 2 a.m. turns into a spreadsheet argument. PocketPot replaces the chips, not the cards. Everyone joins from their phone, the server enforces the betting rules, and the night ends with the smallest possible list of who pays whom.
