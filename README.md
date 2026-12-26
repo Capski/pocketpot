@@ -8,6 +8,14 @@
 **[Live demo → pocketpot.vercel.app](https://pocketpot.vercel.app)** (no sign-up needed; choose **Try a practice table**)
 
 <p align="center">
+  <a href="docs/media/pocketpot-intro.mp4">
+    <img src="docs/media/pocketpot-intro.webp" alt="PocketPot intro film: poker chips pile up, then four phones share one table, side pots split, and the night settles in three payments" width="800" />
+  </a>
+  <br />
+  <a href="docs/media/pocketpot-intro.mp4">Watch the 40-second intro with sound</a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/table.png" alt="Table view with stacks, pot, and the current player's turn" width="260" />
   <img src="docs/screenshots/actions.png" alt="Betting controls for the player whose turn it is" width="260" />
   <img src="docs/screenshots/settlement.png" alt="Settlement screen with the minimum list of payments" width="260" />
